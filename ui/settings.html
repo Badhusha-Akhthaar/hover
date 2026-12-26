@@ -7,8 +7,26 @@
     <script src="settings.js" defer></script>
   </head>
   <body class="settings">
+    <section>
+      <label for="shortcut">Shortcut</label>
+      <input id="shortcut" readonly />
+      <p id="shortcut-status" class="status" role="status"></p>
+      <p class="note">Click the box, then press the keys you want.</p>
+    </section>
+
+    <h1>Lookups</h1>
+    <p class="note">Hover always looks in a free dictionary first. That needs no key.</p>
+    <section>
+      <label class="check"><input id="use-ai" type="checkbox" /> Use AI lookups</label>
+      <p id="ai-status" class="status" role="status"></p>
+      <p class="note">
+        Optional. Needs an API key. Hover then asks AI about words that the dictionary doesn't
+        have, and adds an Ask AI button.
+      </p>
+    </section>
+    <div id="ai-settings" hidden>
     <form id="key-form">
-      <label for="key">Claude API key</label>
+      <label for="key">API key</label>
       <div class="row">
         <input id="key" type="password" autocomplete="off" spellcheck="false" />
         <button type="submit">Save</button>
@@ -16,22 +34,17 @@
       </div>
       <p id="key-status" class="status" role="status"></p>
       <p class="note">
-        Create a key in the Claude Console. It is kept in your system's credential store. API use
-        is billed to your Console account.
+        For now this must be a Claude API key, from the Claude Console. AI lookups are billed to
+        your Console account. The key is kept in your system's credential store.
       </p>
     </form>
 
     <section>
-      <label for="model">Model</label>
+      <label for="model">AI model</label>
       <select id="model"></select>
       <p id="model-status" class="status" role="status"></p>
+      <p class="note">The first is the fastest and cheapest.</p>
     </section>
-
-    <section>
-      <label for="shortcut">Shortcut</label>
-      <input id="shortcut" readonly />
-      <p id="shortcut-status" class="status" role="status"></p>
-      <p class="note">Click the box, then press the keys you want.</p>
-    </section>
+    </div>
   </body>
 </html>

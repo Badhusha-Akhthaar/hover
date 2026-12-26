@@ -8,6 +8,8 @@
     "allow-popup-view",
     "allow-popup-resize",
     "allow-popup-close",
+    "allow-ask-ai",
+    "allow-open-source",
     "allow-open-settings"
   ]
 }

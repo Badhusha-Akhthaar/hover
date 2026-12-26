@@ -5,10 +5,13 @@ fn main() {
         "popup_view",
         "popup_resize",
         "popup_close",
+        "ask_ai",
+        "open_source",
         "open_settings",
         "get_settings",
         "save_api_key",
         "remove_api_key",
+        "set_use_ai",
         "set_model",
         "set_shortcut",
     ]);

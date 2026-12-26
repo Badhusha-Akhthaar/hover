@@ -33,8 +33,21 @@ button:hover { border-color: var(--accent); }
 .popup main { padding: 12px 16px 14px; min-height: 64px; }
 .popup main > :first-child { margin-top: 0; }
 .popup h1 { margin: 0; font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
-.popup small { font-size: 13px; font-weight: 400; font-style: italic; color: var(--quiet); }
-.popup button { margin-top: 10px; }
+.popup small { font-size: 13px; font-weight: 400; color: var(--quiet); }
+.popup small { overflow-wrap: anywhere; }
+.popup h2 { margin: 10px 0 0; font-size: 13px; font-weight: 600; color: var(--accent); }
+.popup ul { margin: 2px 0 0; padding-left: 18px; }
+.popup li { margin-top: 4px; overflow-wrap: anywhere; }
+.popup li p { margin-top: 2px; }
+.popup button { margin: 10px 8px 0 0; }
+.popup .link {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  color: var(--accent);
+  text-decoration: underline;
+}
 .example { font-style: italic; color: var(--quiet); }
 .loading { color: var(--quiet); animation: pulse 1.2s ease-in-out infinite alternate; }
 @keyframes pulse { to { opacity: 0.45; } }
@@ -43,8 +56,14 @@ button:hover { border-color: var(--accent); }
 /* Settings */
 .settings { padding: 20px 24px; }
 .settings section { margin-top: 24px; }
+.settings h1 ~ section { margin-top: 14px; }
+.settings h1 { margin: 24px 0 0; font-size: 16px; }
+.settings form { margin-top: 24px; }
+.settings .check { display: flex; align-items: center; gap: 8px; }
+.settings section:first-child { margin-top: 0; }
 .settings label { display: block; margin-bottom: 6px; font-weight: 600; }
 .settings input, .settings select { width: 100%; }
+.settings .check input { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
 .row { display: flex; gap: 8px; }
 .row input { flex: 1; min-width: 0; }
 .status:empty { display: none; }

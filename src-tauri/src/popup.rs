@@ -9,7 +9,8 @@ use tauri::{
     WebviewWindow, WebviewWindowBuilder, WindowEvent,
 };
 
-use crate::lookup::{Definition, LookupError};
+use crate::ai::{AiError, Definition};
+use crate::dictionary::Entry;
 
 pub const LABEL: &str = "popup";
 const WIDTH: f64 = 360.0;
@@ -19,20 +20,28 @@ const MAX_HEIGHT: f64 = 420.0;
 const GAP: f64 = 14.0;
 
 #[derive(Clone, Debug, Serialize)]
-#[serde(tag = "kind", rename_all = "camelCase")]
+#[serde(
+    tag = "kind",
+    rename_all = "camelCase",
+    rename_all_fields = "camelCase"
+)]
 pub enum View {
     Loading {
         term: String,
+        text: &'static str,
     },
-    #[serde(rename_all = "camelCase")]
-    Meaning {
+    Dictionary {
+        entry: Entry,
+        ask_ai: bool,
+    },
+    Ai {
         term: String,
         definition: Definition,
-        clipboard_lost: bool,
+        model: &'static str,
     },
-    #[serde(rename_all = "camelCase")]
     Message {
         text: String,
+        ask_ai: bool,
         settings_button: bool,
     },
 }
@@ -41,18 +50,35 @@ impl View {
     pub fn message(text: impl Into<String>) -> Self {
         Self::Message {
             text: text.into(),
+            ask_ai: false,
             settings_button: false,
+        }
+    }
+
+    pub fn asking_ai(term: &str) -> Self {
+        Self::Loading {
+            term: term.into(),
+            text: "Asking AI…",
         }
     }
 }
 
-impl From<LookupError> for View {
-    fn from(error: LookupError) -> Self {
+impl From<AiError> for View {
+    fn from(error: AiError) -> Self {
         Self::Message {
             text: error.message().into(),
+            ask_ai: false,
             settings_button: error.fixed_in_settings(),
         }
     }
+}
+
+/// What the page asks for: the view, and a note about the clipboard.
+#[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Shown {
+    view: View,
+    clipboard_lost: bool,
 }
 
 #[derive(Default)]
@@ -61,6 +87,9 @@ pub struct Popup(Mutex<State>);
 #[derive(Default)]
 struct State {
     view: Option<View>,
+    /// The term being looked up, for the Ask AI button.
+    term: Option<String>,
+    clipboard_lost: bool,
     height: f64,
     cursor: PhysicalPosition<f64>,
     /// Goes up whenever the popup shows something new or closes, so a late answer is recognised.
@@ -75,8 +104,20 @@ impl Popup {
             .unwrap_or_else(|poisoned| poisoned.into_inner())
     }
 
-    pub fn view(&self) -> Option<View> {
-        self.state().view.clone()
+    pub fn shown(&self) -> Option<Shown> {
+        let state = self.state();
+        Some(Shown {
+            view: state.view.clone()?,
+            clipboard_lost: state.clipboard_lost,
+        })
+    }
+
+    /// The Wiktionary page of the entry on show.
+    pub fn source_link(&self) -> Option<String> {
+        match &self.state().view {
+            Some(View::Dictionary { entry, .. }) => Some(entry.link.clone()),
+            _ => None,
+        }
     }
 }
 
@@ -118,13 +159,39 @@ pub fn create(app: &AppHandle) -> tauri::Result<()> {
     Ok(())
 }
 
-/// Opens the popup at `cursor`. Returns the number to pass to [`update`].
-pub fn open(app: &AppHandle, cursor: PhysicalPosition<f64>, view: View) -> u64 {
+/// Opens the popup at `cursor` with a message.
+pub fn open_message(app: &AppHandle, cursor: PhysicalPosition<f64>, text: &str) {
+    open(app, cursor, View::message(text), None, false);
+}
+
+/// Opens the popup at `cursor` for `term`. Returns the number to pass to [`update`].
+pub fn open_term(
+    app: &AppHandle,
+    cursor: PhysicalPosition<f64>,
+    term: &str,
+    clipboard_lost: bool,
+) -> u64 {
+    let view = View::Loading {
+        term: term.into(),
+        text: "Looking it up…",
+    };
+    open(app, cursor, view, Some(term.into()), clipboard_lost)
+}
+
+fn open(
+    app: &AppHandle,
+    cursor: PhysicalPosition<f64>,
+    view: View,
+    term: Option<String>,
+    clipboard_lost: bool,
+) -> u64 {
     let generation = {
         let popup = app.state::<Popup>();
         let mut state = popup.state();
         state.cursor = cursor;
         state.height = MIN_HEIGHT;
+        state.term = term;
+        state.clipboard_lost = clipboard_lost;
         state.replace(Some(view))
     };
     let _ = app.emit_to(LABEL, "popup-changed", ());
@@ -134,6 +201,19 @@ pub fn open(app: &AppHandle, cursor: PhysicalPosition<f64>, view: View) -> u64 {
         let _ = window.set_focus();
     }
     generation
+}
+
+/// Starts an AI lookup of the term on show, for the Ask AI button. Returns the term and the number
+/// to pass to [`update`], or `None` if the popup has no term.
+pub fn start_ai(app: &AppHandle) -> Option<(u64, String)> {
+    let started = {
+        let popup = app.state::<Popup>();
+        let mut state = popup.state();
+        let term = state.term.clone()?;
+        (state.replace(Some(View::asking_ai(&term))), term)
+    };
+    let _ = app.emit_to(LABEL, "popup-changed", ());
+    Some(started)
 }
 
 /// Remembers the running request, so that closing the popup cancels it.
@@ -161,7 +241,12 @@ pub fn update(app: &AppHandle, generation: u64, view: View) {
 }
 
 pub fn close(app: &AppHandle) {
-    app.state::<Popup>().state().replace(None);
+    {
+        let popup = app.state::<Popup>();
+        let mut state = popup.state();
+        state.replace(None);
+        state.term = None;
+    }
     if let Some(window) = app.get_webview_window(LABEL) {
         let _ = window.hide();
     }

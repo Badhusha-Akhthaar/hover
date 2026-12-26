@@ -7,6 +7,7 @@
     "allow-get-settings",
     "allow-save-api-key",
     "allow-remove-api-key",
+    "allow-set-use-ai",
     "allow-set-model",
     "allow-set-shortcut"
   ]

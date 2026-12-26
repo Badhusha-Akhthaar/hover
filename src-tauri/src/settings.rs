@@ -6,11 +6,13 @@ use std::{fs, io};
 
 use serde::{Deserialize, Serialize};
 
-use crate::{lookup, shortcut};
+use crate::{ai, shortcut};
 
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(default)]
 pub struct Settings {
+    /// Whether the user has turned AI lookups on. They also need a key.
+    pub use_ai: bool,
     pub model: String,
     pub shortcut: String,
 }
@@ -18,14 +20,11 @@ pub struct Settings {
 impl Default for Settings {
     fn default() -> Self {
         Self {
-            model: lookup::DEFAULT_MODEL.into(),
+            use_ai: false,
+            model: ai::MODELS[0].id.into(),
             shortcut: shortcut::DEFAULT.into(),
         }
     }
-}
-
-pub fn is_known_model(model: &str) -> bool {
-    lookup::MODELS.iter().any(|(id, _)| *id == model)
 }
 
 impl Settings {
@@ -35,7 +34,7 @@ impl Settings {
             .ok()
             .and_then(|text| serde_json::from_str(&text).ok())
             .unwrap_or_default();
-        if !is_known_model(&settings.model) {
+        if ai::model(&settings.model).is_none() {
             settings.model = Self::default().model;
         }
         if shortcut::parse(&settings.shortcut).is_err() {
@@ -65,7 +64,13 @@ mod tests {
         let path = folder.join("settings.json");
         assert_eq!(Settings::load(&path), Settings::default());
 
+        assert!(
+            !Settings::default().use_ai,
+            "AI is off until the user turns it on"
+        );
+
         let changed = Settings {
+            use_ai: true,
             model: "claude-opus-5-6".into(),
             shortcut: "Ctrl+Alt+M".into(),
         };
@@ -75,6 +80,9 @@ mod tests {
 
         fs::write(&path, r#"{"model":"retired-model","shortcut":"D"}"#).unwrap();
         assert_eq!(Settings::load(&path), Settings::default());
+        // A file from before the AI switch existed leaves AI off.
+        fs::write(&path, r#"{"model":"claude-opus-5-6"}"#).unwrap();
+        assert!(!Settings::load(&path).use_ai);
         fs::write(&path, "{").unwrap();
         assert_eq!(Settings::load(&path), Settings::default());
         fs::remove_dir_all(&folder).unwrap();

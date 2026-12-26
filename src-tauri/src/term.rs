@@ -23,7 +23,7 @@ impl TermError {
     }
 }
 
-/// Trims the selection, joins its whitespace and checks its length.
+/// Trims the selection and the punctuation around it, joins its whitespace and checks its length.
 pub fn parse(selection: &str) -> Result<String, TermError> {
     let mut words = selection.split_whitespace();
     // One more than the limit is enough to know that it is too long.
@@ -31,7 +31,9 @@ pub fn parse(selection: &str) -> Result<String, TermError> {
     if taken.is_empty() {
         return Err(TermError::Empty);
     }
-    let term = taken.join(" ");
+    let joined = taken.join(" ");
+    let around = |c: char| !c.is_alphanumeric() && !is_mark(c);
+    let term = joined.trim_matches(around).to_string();
     if taken.len() > MAX_WORDS || term.chars().count() > MAX_CHARS {
         return Err(TermError::TooLong);
     }
@@ -39,6 +41,13 @@ pub fn parse(selection: &str) -> Result<String, TermError> {
         return Err(TermError::NotAWord);
     }
     Ok(term)
+}
+
+/// Whether `c` belongs to the letter before it, as vowel signs do in Tamil, Hindi and others.
+/// They are not alphanumeric to Rust in every case, so only known punctuation is trimmed.
+fn is_mark(c: char) -> bool {
+    !c.is_ascii()
+        && !matches!(c, '\u{2010}'..='\u{205E}' | '\u{3000}'..='\u{303F}' | '«' | '»' | '¿' | '¡')
 }
 
 #[cfg(test)]
@@ -49,6 +58,15 @@ mod tests {
     fn trims_and_joins_whitespace() {
         assert_eq!(parse("  serendipity\r\n").unwrap(), "serendipity");
         assert_eq!(parse("in \t the\nmeantime").unwrap(), "in the meantime");
+    }
+
+    #[test]
+    fn trims_punctuation_around_but_not_inside() {
+        assert_eq!(parse("“Serendipity,”").unwrap(), "Serendipity");
+        assert_eq!(parse("(well-being).").unwrap(), "well-being");
+        assert_eq!(parse("don’t!").unwrap(), "don’t");
+        assert_eq!(parse("நன்றி.").unwrap(), "நன்றி");
+        assert_eq!(parse("कि").unwrap(), "कि");
     }
 
     #[test]

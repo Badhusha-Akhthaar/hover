@@ -2,6 +2,7 @@ const { invoke } = window.__TAURI__.core;
 const byId = (id) => document.getElementById(id);
 const keyInput = byId("key");
 const removeButton = byId("remove-key");
+const useAi = byId("use-ai");
 const modelSelect = byId("model");
 const shortcutInput = byId("shortcut");
 
@@ -11,13 +12,24 @@ function status(id, text, isError = false) {
   line.classList.toggle("error", isError);
 }
 
+let keySaved = false;
+
+function showAi() {
+  byId("ai-settings").hidden = !useAi.checked;
+  const text = keySaved ? "AI is on." : "AI needs an API key. Until you save one below, Hover uses only the dictionary.";
+  status("ai-status", useAi.checked ? text : "");
+}
+
 function showKey(hasKey) {
+  keySaved = hasKey;
+  showAi();
   keyInput.placeholder = hasKey ? "Saved. Paste a new key to replace it" : "Paste your key";
   removeButton.hidden = !hasKey;
 }
 
 async function load() {
   const settings = await invoke("get_settings");
+  useAi.checked = settings.useAi;
   showKey(settings.hasKey);
   if (settings.keyProblem) status("key-status", settings.keyProblem, true);
   modelSelect.replaceChildren(...settings.models.map(([id, name]) => new Option(name, id)));
@@ -45,6 +57,16 @@ removeButton.addEventListener("click", async () => {
     status("key-status", "Key removed.");
   } catch (error) {
     status("key-status", String(error), true);
+  }
+});
+
+useAi.addEventListener("change", async () => {
+  try {
+    await invoke("set_use_ai", { useAi: useAi.checked });
+    showAi();
+  } catch (error) {
+    useAi.checked = !useAi.checked;
+    status("ai-status", String(error), true);
   }
 });
 

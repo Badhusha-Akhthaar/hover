@@ -3,6 +3,7 @@ name = "hover"
 version = "0.1.0"
 description = "Select a word, press a shortcut, see its meaning"
 edition = "2024"
+license = "MIT"
 rust-version = "1.94.1"
 
 [lib]

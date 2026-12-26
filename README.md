@@ -1,5 +1,9 @@
 # Hover
 
+![Windows: supported](https://img.shields.io/badge/Windows-supported-brightgreen)
+![macOS: not supported yet](https://img.shields.io/badge/macOS-not_supported_yet-lightgrey)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
+
 Select a word in any app, press a shortcut, and see its meaning in a small popup.
 
 Hover uses a free online dictionary and needs no account or key. If you turn AI on
@@ -65,3 +69,8 @@ Dictionary entries come from [Wiktionary](https://en.wiktionary.org/), under
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), through
 [FreeDictionaryAPI.com](https://freedictionaryapi.com/). Hover shows a shortened version, and each
 result links to its Wiktionary page. The recorded replies in `src-tauri/tests/data` come from there too.
+
+## License
+
+Hover's code is under the [MIT License](LICENSE). The dictionary text, including the recorded replies in
+`src-tauri/tests/data`, stays under CC BY-SA 4.0.

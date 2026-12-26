@@ -1,0 +1,13 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "settings",
+  "description": "The settings window",
+  "windows": ["settings"],
+  "permissions": [
+    "allow-get-settings",
+    "allow-save-api-key",
+    "allow-remove-api-key",
+    "allow-set-model",
+    "allow-set-shortcut"
+  ]
+}

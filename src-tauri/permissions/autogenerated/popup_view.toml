@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-popup-view"
+description = "Enables the popup_view command without any pre-configured scope."
+commands.allow = ["popup_view"]
+
+[[permission]]
+identifier = "deny-popup-view"
+description = "Denies the popup_view command without any pre-configured scope."
+commands.deny = ["popup_view"]

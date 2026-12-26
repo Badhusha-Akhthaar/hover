@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Hover settings</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="settings.js" defer></script>
+  </head>
+  <body class="settings">
+    <form id="key-form">
+      <label for="key">Claude API key</label>
+      <div class="row">
+        <input id="key" type="password" autocomplete="off" spellcheck="false" />
+        <button type="submit">Save</button>
+        <button type="button" id="remove-key" hidden>Remove</button>
+      </div>
+      <p id="key-status" class="status" role="status"></p>
+      <p class="note">
+        Create a key in the Claude Console. It is kept in your system's credential store. API use
+        is billed to your Console account.
+      </p>
+    </form>
+
+    <section>
+      <label for="model">Model</label>
+      <select id="model"></select>
+      <p id="model-status" class="status" role="status"></p>
+    </section>
+
+    <section>
+      <label for="shortcut">Shortcut</label>
+      <input id="shortcut" readonly />
+      <p id="shortcut-status" class="status" role="status"></p>
+      <p class="note">Click the box, then press the keys you want.</p>
+    </section>
+  </body>
+</html>
